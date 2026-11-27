@@ -1,0 +1,42 @@
+# IT 3007 Lab 8: deploys lab08/template.yaml to an empty Floci with
+# lab08/deploy.sh and checks the result, on every push that changes lab08/.
+name: Lab 8 template check
+
+on:
+  push:
+    paths:
+      - "lab08/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      floci:
+        image: floci/floci:latest
+        ports:
+          - 4566:4566
+    env:
+      AWS_ENDPOINT_URL: http://localhost:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_PAGER: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for Floci
+        shell: bash
+        run: |
+          for i in $(seq 1 30); do aws sqs list-queues > /dev/null 2>&1 && exit 0; sleep 1; done
+          echo "Floci did not start"; exit 1
+
+      - name: Deploy twice and check the results
+        shell: bash
+        run: |
+          export EXPECTED_USER="ibecir"
+          bash .github/lab08-check.sh

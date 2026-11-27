@@ -1,0 +1,24 @@
+# IT 3007 Lab 8 - the cloud resources of Labs 6 and 7 in one template.
+# Deploy it from the root of your repository with:  bash lab08/deploy.sh
+# YAML uses spaces, never tabs: indent exactly as in the lab document.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Lab 8 - the Lab 6 bucket and the Lab 7 pipeline
+
+Parameters:
+  Username:
+    Type: String
+    Description: Your GitHub username in lowercase
+
+Resources:
+  # Part 1: the Lab 6 bucket (already written: read it)
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "lab06-${Username}"
+      VersioningConfiguration:
+        Status: Enabled
+
+  # Part 2: the Lab 7 table, dead-letter queue and queue
+
+
+  # Part 3: the topic, its subscription and the queue policy
